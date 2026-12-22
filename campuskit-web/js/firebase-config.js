@@ -3,7 +3,7 @@
 window.CAMPUSKIT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyBqTFBjWjHFPwSK6wMnQrRjpdkKle9pQWc",
   authDomain: "campuskit-sashi-299.firebaseapp.com",
-  databaseURL: "",
+  databaseURL: "https://campuskit-sashi-299-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "campuskit-sashi-299",
   storageBucket: "campuskit-sashi-299.firebasestorage.app",
   messagingSenderId: "530984092635",
