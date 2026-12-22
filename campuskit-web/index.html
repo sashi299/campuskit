@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusKit · Campus Inventory &amp; Asset Management</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cpath d='M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9zM19 19h4v4h-4z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="7" fill="#0f766e"/><path d="M9 9h6v6H9zM17 9h6v6h-6zM9 17h6v6H9zM19 19h4v4h-4z" fill="#fff"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">CampusKit</div>
+          <div class="brand-sub">Leihs-style Inventory</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <a href="#/dashboard" data-route="dashboard"><span class="nav-ico">▦</span> Dashboard</a>
+        <a href="#/inventory" data-route="inventory"><span class="nav-ico">▤</span> Inventory</a>
+        <a href="#/lending" data-route="lending"><span class="nav-ico">⇄</span> Lending</a>
+        <a href="#/repairs" data-route="repairs"><span class="nav-ico">⚒</span> Repairs</a>
+        <a href="#/qr" data-route="qr"><span class="nav-ico">▩</span> QR Center</a>
+        <a href="#/supplies" data-route="supplies"><span class="nav-ico">▣</span> Supplies</a>
+        <a href="#/departments" data-route="departments"><span class="nav-ico">⌂</span> Departments</a>
+        <a href="#/reports" data-route="reports"><span class="nav-ico">◔</span> Reports</a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="foot-note">Data is saved in this browser (localStorage).</div>
+        <button class="btn btn-ghost btn-sm" onclick="resetDemo()">Reset demo data</button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu">☰</button>
+        <div class="topbar-title" id="topbar-title">Dashboard</div>
+        <div class="topbar-actions">
+          <span class="pill" id="today-pill"></span>
+          <button class="btn btn-primary btn-sm" onclick="openAssetModal()">+ Add asset</button>
+        </div>
+      </header>
+      <main id="app" class="app"></main>
+    </div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <script src="js/qrcode.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

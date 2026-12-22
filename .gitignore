@@ -1,0 +1,32 @@
+# Third-party clone and duplicate/old project folders
+/leihs/
+/Campuskit-Clean/
+/Project/
+/app.py
+/copy_essential.bat
+/start_campuskit.bat
+/*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.db
+.venv/
+venv/
+
+# Secrets & environment
+.env
+*.env.local
+serviceAccount*.json
+service_account.json
+
+# Firebase & Node
+.firebase/
+firebase-debug.log*
+.firebaserc.local
+node_modules/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
