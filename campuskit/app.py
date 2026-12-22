@@ -10,6 +10,7 @@ import csv
 import hashlib
 import io
 import json
+import os
 import uuid
 from collections import Counter
 from datetime import date, timedelta
@@ -17,7 +18,24 @@ from datetime import date, timedelta
 import pandas as pd
 import streamlit as st
 
-import campuskit.db as db
+_USE_FIREBASE = bool(
+    os.environ.get("FIREBASE_DB_URL", "").strip()
+    and (
+        os.environ.get("FIREBASE_SERVICE_ACCOUNT_PATH", "").strip()
+        or os.environ.get("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+    )
+)
+if _USE_FIREBASE:
+    try:
+        import firebase_db as db
+    except ImportError:
+        import campuskit.firebase_db as db
+else:
+    try:
+        import db
+    except ImportError:
+        import campuskit.db as db
+
 db.init_db()
 
 # --- Login / Session State Initialisation ---

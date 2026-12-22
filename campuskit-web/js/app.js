@@ -121,6 +121,28 @@
     return { assets, loans, repairs, supplies, departments, activity, meta: { version: 1 } }
   }
 
+  let dbRef = null
+  let lastLocalWriteAt = 0
+  let hasLoadedRemote = false
+
+  function toList(val) {
+    if (Array.isArray(val)) return val.filter(Boolean)
+    if (val && typeof val === 'object') return Object.values(val).filter(Boolean)
+    return []
+  }
+
+  function normalizeState(parsed) {
+    return {
+      assets: toList(parsed.assets),
+      loans: toList(parsed.loans),
+      repairs: toList(parsed.repairs),
+      supplies: toList(parsed.supplies),
+      departments: toList(parsed.departments),
+      activity: toList(parsed.activity),
+      meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : { version: 1 }
+    }
+  }
+
   let state = load()
 
   function load() {
@@ -129,12 +151,7 @@
       if (raw) {
         const parsed = JSON.parse(raw)
         if (parsed && Array.isArray(parsed.assets)) {
-          parsed.loans = parsed.loans || []
-          parsed.repairs = parsed.repairs || []
-          parsed.supplies = parsed.supplies || []
-          parsed.departments = parsed.departments || []
-          parsed.activity = parsed.activity || []
-          return parsed
+          return normalizeState(parsed)
         }
       }
     } catch (e) {
@@ -145,8 +162,52 @@
     return s
   }
 
-  function save() {
+  function cacheLocal() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)) } catch (e) { toast('Could not save data: ' + e.message, 'error') }
+  }
+
+  function save() {
+    const ts = Date.now()
+    state.meta = Object.assign({}, state.meta, { version: 1, updatedAt: ts })
+    lastLocalWriteAt = ts
+    cacheLocal()
+    if (dbRef) {
+      dbRef.set(state).catch((e) => {
+        console.warn('Firebase sync failed:', e)
+        toast('Cloud sync failed: ' + (e && e.message ? e.message : 'check database rules'), 'error')
+      })
+    }
+  }
+
+  function initFirebaseSync() {
+    const cfg = window.CAMPUSKIT_FIREBASE_CONFIG
+    if (!cfg || !cfg.databaseURL || !window.firebase || !firebase.database) return
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(cfg)
+      dbRef = firebase.database().ref('campuskit/state')
+      dbRef.on('value', (snap) => {
+        if (!snap.exists()) {
+          save()
+          hasLoadedRemote = true
+          return
+        }
+        const raw = snap.val()
+        if (!raw || !raw.assets) return
+        const remote = normalizeState(raw)
+        const remoteTs = remote.meta && remote.meta.updatedAt
+        if (hasLoadedRemote && remoteTs && remoteTs === lastLocalWriteAt) return
+        state = remote
+        hasLoadedRemote = true
+        cacheLocal()
+        const modalRoot = $('#modal-root')
+        if (!modalRoot || !modalRoot.innerHTML.trim()) render()
+      }, (err) => {
+        console.warn('Firebase Realtime Database read error:', err)
+        toast('Could not connect to Firebase Database.', 'error')
+      })
+    } catch (e) {
+      console.warn('Firebase init error:', e)
+    }
   }
 
   function log(text) {
@@ -1326,4 +1387,5 @@
   window.addEventListener('hashchange', render)
   if (!location.hash) location.replace('#/dashboard')
   render()
+  initFirebaseSync()
 })()

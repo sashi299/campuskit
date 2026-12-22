@@ -8,5 +8,8 @@
       "serve.js",
       "README.md"
     ]
+  },
+  "database": {
+    "rules": "database.rules.json"
   }
 }
