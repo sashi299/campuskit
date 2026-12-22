@@ -7,6 +7,17 @@
       "**/node_modules/**",
       "serve.js",
       "README.md"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|css)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
     ]
   },
   "database": {
