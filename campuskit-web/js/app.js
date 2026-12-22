@@ -894,8 +894,64 @@
           '<p class="muted small">Loans recorded: ' + state.loans.length + ' · Repairs recorded: ' + state.repairs.length + ' · Departments: ' + state.departments.length + '</p>' +
         '</div></div>' +
       '</div>' +
-      '<div class="panel"><div class="panel-head"><h2>Department summary</h2></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Department</th><th>Assets</th><th>Available</th><th>On loan</th><th>In repair</th><th>Value</th></tr></thead><tbody>' + deptRows + '</tbody></table></div></div>'
+      '<div class="panel mb-16"><div class="panel-head"><h2>Department summary</h2></div><div class="table-wrap"><table class="tbl"><thead><tr><th>Department</th><th>Assets</th><th>Available</th><th>On loan</th><th>In repair</th><th>Value</th></tr></thead><tbody>' + deptRows + '</tbody></table></div></div>' +
+      '<div class="panel"><div class="panel-head"><h2>Compute engines</h2><div class="spacer"></div><span class="pill">Backend: Firebase RTDB</span></div>' +
+        '<div class="panel-body"><div class="two-col-even">' +
+          '<div style="border:1px solid var(--line);border-radius:10px;padding:14px">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><strong>Rust (WebAssembly)</strong><button class="btn btn-primary btn-sm" onclick="runRustReport()">Run Rust engine</button></div>' +
+            '<div id="rust-engine-out" class="muted small">Runs compiled <code>campuskit_core.wasm</code> directly in the browser on your live Firebase data.</div>' +
+          '</div>' +
+          '<div style="border:1px solid var(--line);border-radius:10px;padding:14px">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><strong>Python (Pyodide)</strong><button class="btn btn-blue btn-sm" onclick="runPythonReport()">Run Python analytics</button></div>' +
+            '<div id="python-engine-out" class="muted small">Lazy-loads Pyodide and executes <code>py/analytics.py</code> in the browser (first run downloads ~10–15 MB).</div>' +
+          '</div>' +
+        '</div></div>' +
+      '</div>'
     )
+  }
+
+  async function runRustReport() {
+    const out = $('#rust-engine-out')
+    if (!out) return
+    if (!window.CampusKitEngines) { out.innerHTML = '<span style="color:var(--red)">Engine loader not available.</span>'; return }
+    out.textContent = 'Running Rust WASM module...'
+    try {
+      const r = await window.CampusKitEngines.runRustEngine(state, todayStr(), assetState)
+      out.innerHTML =
+        '<ul class="kv-list">' +
+          '<li><span>Health score</span><strong>' + esc(r.healthScore) + ' / 100</strong></li>' +
+          '<li><span>Active asset value</span><strong>' + money(r.totalActiveValue) + '</strong></li>' +
+          '<li><span>Est. book value (15%/yr dep.)</span><strong>' + money(r.bookValue) + '</strong></li>' +
+          '<li><span>Avg. active asset value</span><strong>' + money(r.avgActiveValue) + '</strong></li>' +
+          '<li><span>Active / Retired</span><strong>' + r.activeCount + ' / ' + r.retiredCount + '</strong></li>' +
+        '</ul>' +
+        '<p class="muted small mb-0" style="margin-top:8px">Executed by ' + esc(r.engine) + ' in ' + r.elapsedMs + ' ms</p>'
+    } catch (e) {
+      out.innerHTML = '<span style="color:var(--red)">Could not run Rust WASM: ' + esc(e && e.message ? e.message : e) + '</span>'
+    }
+  }
+
+  async function runPythonReport() {
+    const out = $('#python-engine-out')
+    if (!out) return
+    if (!window.CampusKitEngines) { out.innerHTML = '<span style="color:var(--red)">Engine loader not available.</span>'; return }
+    out.textContent = 'Loading Python runtime (Pyodide) and running analytics.py...'
+    try {
+      const r = await window.CampusKitEngines.runPythonAnalytics(state, todayStr())
+      const deptStr = (r.topDepartments || []).map((d) => esc(d.code) + ' (' + money(d.value) + ')').join(', ') || '—'
+      out.innerHTML =
+        '<ul class="kv-list">' +
+          '<li><span>Utilization rate</span><strong>' + r.utilizationPct + '%</strong></li>' +
+          '<li><span>Overdue loan rate</span><strong>' + r.overdueRatePct + '%</strong></li>' +
+          '<li><span>Repair rate</span><strong>' + r.repairRatePct + '%</strong></li>' +
+          '<li><span>Top category</span><strong>' + esc(r.topCategory) + ' (' + r.topCategorySharePct + '%)</strong></li>' +
+          '<li><span>Low-stock shortfall</span><strong>' + r.lowStockItems + ' item(s) · ' + r.lowStockShortfall + ' unit(s)</strong></li>' +
+          '<li><span>Top depts by value</span><strong>' + deptStr + '</strong></li>' +
+        '</ul>' +
+        '<p class="muted small mb-0" style="margin-top:8px">Executed by ' + esc(r.engine) + ' in ' + r.elapsedMs + ' ms</p>'
+    } catch (e) {
+      out.innerHTML = '<span style="color:var(--red)">Could not run Python analytics: ' + esc(e && e.message ? e.message : e) + '</span>'
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -1378,6 +1434,7 @@
     startScan, stopScan, scanImageFile, handleScannedText,
     printLabels, printLabelSheet, updateLabelCount,
     exportInventoryCsv, exportJson, importJsonFile, resetDemo,
+    runRustReport, runPythonReport,
     assetState, qrUrlFor
   })
 

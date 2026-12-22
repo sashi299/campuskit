@@ -10,7 +10,7 @@
     ],
     "headers": [
       {
-        "source": "**/*.@(html|js|css)",
+        "source": "**/*.@(html|js|css|wasm|py)",
         "headers": [
           {
             "key": "Cache-Control",

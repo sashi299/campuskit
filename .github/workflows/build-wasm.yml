@@ -1,0 +1,49 @@
+name: Build Rust WASM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "campuskit-rust/**"
+      - ".github/workflows/build-wasm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Run Rust unit tests
+        working-directory: campuskit-rust
+        run: cargo test
+
+      - name: Build campuskit_core.wasm
+        working-directory: campuskit-rust
+        run: cargo build --release --target wasm32-unknown-unknown
+
+      - name: Copy compiled WASM into campuskit-web/wasm
+        run: |
+          mkdir -p campuskit-web/wasm
+          cp campuskit-rust/target/wasm32-unknown-unknown/release/campuskit_core.wasm campuskit-web/wasm/campuskit_core.wasm
+          ls -lh campuskit-web/wasm/campuskit_core.wasm
+
+      - name: Commit compiled WASM binary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add campuskit-web/wasm/campuskit_core.wasm
+          if git diff --cached --quiet; then
+            echo "WASM binary unchanged."
+          else
+            git commit -m "Build campuskit_core.wasm via GitHub Actions [skip ci]"
+            git push
+          fi

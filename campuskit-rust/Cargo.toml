@@ -1,0 +1,15 @@
+[package]
+name = "campuskit-core"
+version = "0.1.0"
+edition = "2021"
+description = "CampusKit WebAssembly compute engine for fast in-browser inventory analytics"
+
+[lib]
+name = "campuskit_core"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
